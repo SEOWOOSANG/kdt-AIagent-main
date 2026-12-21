@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Secrets
+.env
+
+# Large presentation assets (PPT template & font zip)
+ppt_handoff/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오늘 뭐로 결제할까? — 카드 혜택 최적화 AI 에이전트</title>
+  <!-- 폰트: 오프라인이면 시스템 한글 폰트로 자동 대체 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================================================== 좌측: 모바일 시뮬레이터 -->
+  <section class="left" id="left">
+    <div class="phone-slot" id="phoneSlot">
+      <div class="phone" id="phone">
+        <div class="screen">
+          <div class="island"></div>
+          <div class="statusbar">
+            <span id="clock">14:20</span>
+            <span class="sb-icons">
+              <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+              <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.5c2.3 0 4.4.9 6 2.4l1.2-1.3A10.3 10.3 0 0 0 8 .7 10.3 10.3 0 0 0 .8 3.6L2 4.9a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.8 6.8 0 0 0 8 4.3a6.8 6.8 0 0 0-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3zM8 9.6l2-2.1a3 3 0 0 0-4 0z"/></svg>
+              <span class="battery"><span></span></span>
+            </span>
+          </div>
+
+          <!-- 푸시 알림 토스트 -->
+          <div class="push" id="push" aria-live="polite"></div>
+
+          <header class="m-header">
+            <div class="m-title-row">
+              <div>
+                <p class="m-hello">12월, 혜택 놓치지 마세요</p>
+                <h1 class="m-title">오늘 뭐로 결제할까?</h1>
+              </div>
+              <div class="m-avatar">AI</div>
+            </div>
+            <div class="seg" id="mTabs">
+              <span class="seg-indicator"></span>
+              <button class="seg-btn active" data-mtab="recommend">결제 추천</button>
+              <button class="seg-btn" data-mtab="alert">승인 알림</button>
+              <button class="seg-btn" data-mtab="cards">내 카드</button>
+            </div>
+          </header>
+
+          <main class="m-body" id="mBody">
+            <!-- 결제 추천 -->
+            <div class="m-view active" id="mv-recommend">
+              <button class="gps-chip" id="gpsChip" title="확장 비전: GPS 기반 가맹점 자동 인식">
+                <span class="gps-dot"></span>
+                <span>현재 위치 <b>스타벅스 역삼점</b> 감지됨</span>
+                <span class="gps-cta">자동 입력</span>
+              </button>
+
+              <div class="m-card">
+                <label class="m-label" for="inMerchant">어디서 결제하나요?</label>
+                <input id="inMerchant" class="m-input" placeholder="가맹점 이름 (예: 스타벅스)" autocomplete="off">
+                <label class="m-label" for="inAmount">얼마인가요?</label>
+                <div class="m-amount">
+                  <input id="inAmount" class="m-input" inputmode="numeric" placeholder="0" autocomplete="off">
+                  <span>원</span>
+                </div>
+                <div class="chips" id="presetChips"></div>
+                <button id="btnRecommend" class="m-btn primary">최적 카드 찾기</button>
+              </div>
+
+              <div id="recResult"></div>
+            </div>
+
+            <!-- 승인 알림 -->
+            <div class="m-view" id="mv-alert">
+              <div class="m-card">
+                <label class="m-label" for="inAlert">카드 승인 알림 문자</label>
+                <textarea id="inAlert" class="m-textarea" rows="3" placeholder="[카드사] 12/18 14:20 스타벅스 12,000원 일시불 승인"></textarea>
+                <p class="m-hint">샘플 알림 원클릭</p>
+                <div class="sample-list" id="alertSamples"></div>
+                <button id="btnAlert" class="m-btn primary">알림 수신 및 DB 반영</button>
+              </div>
+              <div id="alertResult"></div>
+            </div>
+
+            <!-- 내 카드 등록 -->
+            <div class="m-view" id="mv-cards">
+              <div class="w-head">
+                <h2>내 지갑 <span id="walletCount">0</span></h2>
+                <p>등록한 카드로만 결제 추천과 실적 관리를 해요</p>
+              </div>
+              <div class="wallet" id="walletList"></div>
+
+              <div class="w-head" style="margin-top:22px">
+                <h2>카드 추가하기</h2>
+                <p>약관 분석이 끝난 카드예요. 고르기만 하면 바로 등록돼요</p>
+              </div>
+              <div class="cat-search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <input id="inCatalog" placeholder="카드 이름이나 카드사 검색" autocomplete="off">
+              </div>
+              <div class="catalog" id="catalogList"></div>
+            </div>
+          </main>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+    </div>
+    <p class="left-caption"><span class="dot"></span>사용자 모바일 앱 화면</p>
+  </section>
+
+  <!-- ===================================================== 우측: AI 에이전트 & DB 대시보드 -->
+  <section class="right">
+    <header class="d-header">
+      <div class="d-brand">
+        <div class="d-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+        </div>
+        <div>
+          <h2>AI 에이전트 콘솔</h2>
+          <p>내 카드 약관 기반 혜택 최적화 AI 에이전트</p>
+        </div>
+      </div>
+      <div class="d-actions">
+        <div class="stack">
+          <span>LangChain</span><span>Chroma</span><span>SQLite</span><span>Pydantic</span>
+        </div>
+        <div class="api-log" id="apiLog" title="마지막 API 호출"><span class="live-dot"></span><span id="apiLogText">연결됨 · mock_api.js</span></div>
+        <button class="ghost-btn" id="btnReset" title="시연 데이터를 처음 상태로 되돌립니다">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          시연 초기화
+        </button>
+      </div>
+    </header>
+
+    <nav class="d-tabs" id="dTabs">
+      <button class="d-tab active" data-tab="status"><span class="t-num">1</span>카드 실적·한도 현황<span class="t-src">SQLite</span></button>
+      <button class="d-tab" data-tab="trace"><span class="t-num">2</span>AI 약관 검색 근거<span class="t-src">Chroma RAG</span></button>
+      <button class="d-tab" data-tab="report"><span class="t-num">3</span>월간 소비·혜택 리포트<span class="t-src">Pydantic</span></button>
+    </nav>
+
+    <div class="d-content" id="dContent">
+
+      <!-- 탭 1 -->
+      <div class="pane active" id="pane-status">
+        <div class="kpis">
+          <div class="kpi">
+            <p class="kpi-label">이번 달 총 지출</p>
+            <p class="kpi-value"><span id="kpiSpent">0</span><small>원</small></p>
+            <p class="kpi-sub" id="kpiMonth">2026년 12월</p>
+          </div>
+          <div class="kpi">
+            <p class="kpi-label">이번 달 받은 총 혜택</p>
+            <p class="kpi-value accent-green"><span id="kpiBenefit">0</span><small>원</small></p>
+            <p class="kpi-sub">할인·적립 합계</p>
+          </div>
+          <div class="kpi">
+            <p class="kpi-label">평균 혜택률</p>
+            <p class="kpi-value accent-blue"><span id="kpiRate">0.00</span><small>%</small></p>
+            <p class="kpi-sub">혜택 ÷ 지출</p>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h3>보유 카드 실적·한도 <span class="head-hint">카드를 누르면 해당 카드의 결제 내역을 볼 수 있어요</span></h3>
+          <span class="src-tag">SQLite · cards</span>
+        </div>
+        <div class="card-grid" id="cardGrid"></div>
+
+        <div class="section-head tx-head" id="txSection">
+          <div class="tx-title-wrap">
+            <h3 id="txTitle">최근 결제 내역 <small>전체 카드</small></h3>
+            <div class="tx-summary" id="txSummary"></div>
+          </div>
+          <div class="tx-tools">
+            <button class="ghost-btn" id="txAll" hidden>전체 카드 보기</button>
+            <span class="src-tag" id="txSrc">GET /api/cards</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tx">
+            <thead><tr><th>일시</th><th>카드</th><th>가맹점</th><th class="r">금액</th><th class="r">적용 할인</th><th class="c">실적 인정</th></tr></thead>
+            <tbody id="txBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 탭 2 -->
+      <div class="pane" id="pane-trace">
+        <div class="empty" id="traceEmpty">
+          <div class="empty-icon">🔎</div>
+          <h4>아직 추천 요청이 없어요</h4>
+          <p>좌측 모바일에서 <b>[최적 카드 찾기]</b>를 누르면<br>에이전트가 어떤 약관 근거로 판단했는지 여기에 표시됩니다.</p>
+        </div>
+        <div id="traceBody" hidden>
+          <div class="trace-query" id="traceQuery"></div>
+          <div class="trace-grid">
+            <div class="panel">
+              <div class="panel-head"><h3>에이전트 실행 단계</h3><span class="src-tag">LangChain Agent Trace</span></div>
+              <ol class="timeline" id="traceTimeline"></ol>
+              <div id="traceDecision"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>검색된 약관 원문</h3><span class="src-tag" id="ragCount">RAG Sources</span></div>
+              <div class="rag-list" id="ragList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 탭 3 -->
+      <div class="pane" id="pane-report">
+        <div class="report-cta" id="reportCta">
+          <div>
+            <h3>2026년 12월 소비·혜택 리포트</h3>
+            <p>SQLite에 쌓인 결제 내역과 약관을 종합해 AI가 월간 리포트를 작성합니다.</p>
+          </div>
+          <button class="primary-btn" id="btnReport">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-5 3.8L16.5 20 12 16.5 7.5 20 9 13.8 4 10l6.1-1.2z"/></svg>
+            이번 달 AI 리포트 생성
+          </button>
+        </div>
+        <div id="reportBody"></div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<script src="mock_api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
